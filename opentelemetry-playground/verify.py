@@ -73,7 +73,7 @@ def main():
         raise RuntimeError(f'Checkout did not create an order: {order}')
     deadline = time.monotonic() + 30
     while True:
-        quote_spans = sql(f'''SELECT span_attributes."http.request.body.size", span_attributes."http.response.body.size"
+        quote_spans = sql(f'''SELECT span_attributes
             FROM opentelemetry_traces WHERE trace_id = {literal(checkout_trace)}
             AND service_name = 'quote' AND span_name = 'POST /getquote' ''')
         if quote_spans:
@@ -81,9 +81,10 @@ def main():
         if time.monotonic() >= deadline:
             raise RuntimeError('Checkout succeeded but its quote server span was not ingested')
         time.sleep(1)
-    # JSON2 attributes are returned as strings, so assert the value shape instead of its Python type.
-    if any(not size or not str(size).isdigit() or int(size) <= 0 or response_size not in (None, '') for size, response_size in quote_spans):
-        raise RuntimeError(f'Quote HTTP body sizes were not normalized correctly: {quote_spans}')
+    # Dot paths read JSON2 values back as strings; the whole object keeps the ingested types.
+    attributes = [row[0] for row in quote_spans]
+    if any(not isinstance(attrs.get('http.request.body.size'), int) or attrs['http.request.body.size'] <= 0 or 'http.response.body.size' in attrs for attrs in attributes):
+        raise RuntimeError(f'Quote HTTP body sizes were not normalized correctly: {attributes}')
     print(f'PASS checkout and quote span ingestion: {checkout_trace}')
 
     namespace = 'resource_attributes."service.namespace" = \'opentelemetry-demo\''
