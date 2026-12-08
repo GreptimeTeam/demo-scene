@@ -73,7 +73,7 @@ def main():
         raise RuntimeError(f'Checkout did not create an order: {order}')
     deadline = time.monotonic() + 30
     while True:
-        quote_spans = sql(f'''SELECT span_attributes."http.request.body.size"::BIGINT, span_attributes."http.response.body.size"::BIGINT
+        quote_spans = sql(f'''SELECT span_attributes."http.request.body.size", span_attributes."http.response.body.size"
             FROM opentelemetry_traces WHERE trace_id = {literal(checkout_trace)}
             AND service_name = 'quote' AND span_name = 'POST /getquote' ''')
         if quote_spans:
@@ -81,7 +81,8 @@ def main():
         if time.monotonic() >= deadline:
             raise RuntimeError('Checkout succeeded but its quote server span was not ingested')
         time.sleep(1)
-    if any(not isinstance(size, int) or size <= 0 or response_size is not None for size, response_size in quote_spans):
+    # JSON2 attributes are returned as strings, so assert the value shape instead of its Python type.
+    if any(not size or not str(size).isdigit() or int(size) <= 0 or response_size not in (None, '') for size, response_size in quote_spans):
         raise RuntimeError(f'Quote HTTP body sizes were not normalized correctly: {quote_spans}')
     print(f'PASS checkout and quote span ingestion: {checkout_trace}')
 

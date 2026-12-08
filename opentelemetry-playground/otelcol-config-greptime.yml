@@ -16,7 +16,6 @@ exporters:
   otlphttp/traces:
     endpoint: http://greptimedb:4000/v1/otlp
     headers:
-      # GreptimeDB 使用 greptime_trace_v2 pipeline，将 attributes 存为 JSON2 列。
       x-greptime-pipeline-name: greptime_trace_v2
       x-greptime-hints: ttl=7d
     tls:
