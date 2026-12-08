@@ -52,4 +52,5 @@ Verification checks a checkout, telemetry ingestion, and all 80 data panels acro
 - On macOS, host metrics describe the Docker / OrbStack Linux VM. Container memory includes all projects on that Docker host.
 - Request counts include only server spans. Latency percentiles are approximate; Flow counts for the current minute are incomplete. The SQL join associates signals by time, not causality.
 - Trace details load all stored spans for a trace ID. Logs still follow the dashboard time range and filters.
+- Traces use the `greptime_trace_v2` model, which stores span/resource/scope attributes in `JSON2` columns. Dashboards query them with dot syntax, e.g. `resource_attributes."service.namespace" = 'opentelemetry-demo'`.
 - The launcher uses the `demo-scene-otel-playground` Compose project and stores generated files in `.runtime/`. Collector configuration is in [otelcol-config-greptime.yml](otelcol-config-greptime.yml); scrape targets are in [prometheus.yml](prometheus.yml).

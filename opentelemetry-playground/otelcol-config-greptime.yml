@@ -16,7 +16,7 @@ exporters:
   otlphttp/traces:
     endpoint: http://greptimedb:4000/v1/otlp
     headers:
-      x-greptime-pipeline-name: greptime_trace_v1
+      x-greptime-pipeline-name: greptime_trace_v2
       x-greptime-hints: ttl=7d
     tls:
       insecure: true

@@ -12,9 +12,9 @@ sql() {
   printf '%s\n' "$response"
 }
 
-# Wait for the business namespace column, which may arrive after the first span.
+# Wait for the trace table to be created by the first span.
 i=0
-until sql "SELECT \"resource_attributes.service.namespace\" FROM opentelemetry_traces LIMIT 1" >/dev/null 2>&1; do
+until sql "SELECT resource_attributes.\"service.namespace\" FROM opentelemetry_traces LIMIT 1" >/dev/null 2>&1; do
   i=$((i+1)); [ "$i" -ge 120 ] && { echo "opentelemetry_traces was not ready after 120 attempts"; exit 1; }
   sleep 2
 done
@@ -30,7 +30,7 @@ SELECT
   sum(CASE WHEN span_status_code = 'STATUS_CODE_ERROR' THEN 1 ELSE 0 END) AS errors
 FROM opentelemetry_traces
 WHERE span_kind = 'SPAN_KIND_SERVER'
-  AND \"resource_attributes.service.namespace\" = 'opentelemetry-demo'
+  AND resource_attributes.\"service.namespace\" = 'opentelemetry-demo'
 GROUP BY service_name, time_window"
 echo
 echo "flow service_error_rate_1m created"

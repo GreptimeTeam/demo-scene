@@ -52,4 +52,5 @@ python3 demo.py down
 - macOS 上的主机指标来自 Docker / OrbStack Linux VM。容器内存包含同一 Docker host 上的所有项目。
 - 请求量只统计 server spans。延迟分位数为近似值，Flow 当前分钟的计数尚未完整。SQL 按时间关联数据，不表示因果关系。
 - 调用链详情加载指定 Trace ID 的全部已存储 spans；日志仍受大盘时间范围和筛选条件限制。
+- traces 使用 `greptime_trace_v2` 模型，span/resource/scope 属性存储在 `JSON2` 列中，大盘使用点号语法查询，例如 `resource_attributes."service.namespace" = 'opentelemetry-demo'`。
 - 启动脚本使用 `demo-scene-otel-playground` Compose 项目，生成文件保存在 `.runtime/`。Collector 配置见 [otelcol-config-greptime.yml](otelcol-config-greptime.yml)，采集目标见 [prometheus.yml](prometheus.yml)。

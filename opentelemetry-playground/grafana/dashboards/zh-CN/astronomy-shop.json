@@ -72,7 +72,7 @@
         "query": {
           "refId": "var",
           "queryType": "sql",
-          "rawSql": "SELECT DISTINCT service_name FROM opentelemetry_traces WHERE \"resource_attributes.service.namespace\" = 'opentelemetry-demo' ORDER BY service_name"
+          "rawSql": "SELECT DISTINCT service_name FROM opentelemetry_traces WHERE resource_attributes.\"service.namespace\" = 'opentelemetry-demo' ORDER BY service_name"
         },
         "refresh": 1,
         "multi": true,
@@ -160,7 +160,7 @@
           "editorType": "sql",
           "queryType": "table",
           "format": 1,
-          "rawSql": "SELECT COUNT(*) AS value FROM opentelemetry_traces WHERE $__timeFilter(\"timestamp\") AND \"resource_attributes.service.namespace\" = 'opentelemetry-demo' AND service_name IN (${service:sqlstring}) AND span_kind = 'SPAN_KIND_SERVER'"
+          "rawSql": "SELECT COUNT(*) AS value FROM opentelemetry_traces WHERE $__timeFilter(\"timestamp\") AND resource_attributes.\"service.namespace\" = 'opentelemetry-demo' AND service_name IN (${service:sqlstring}) AND span_kind = 'SPAN_KIND_SERVER'"
         }
       ]
     },
@@ -230,7 +230,7 @@
           "editorType": "sql",
           "queryType": "table",
           "format": 1,
-          "rawSql": "SELECT SUM(CASE WHEN span_status_code = 'STATUS_CODE_ERROR' THEN 1 ELSE 0 END) * 1.0 / NULLIF(COUNT(*),0) AS value FROM opentelemetry_traces WHERE $__timeFilter(\"timestamp\") AND \"resource_attributes.service.namespace\" = 'opentelemetry-demo' AND service_name IN (${service:sqlstring}) AND span_kind = 'SPAN_KIND_SERVER'"
+          "rawSql": "SELECT SUM(CASE WHEN span_status_code = 'STATUS_CODE_ERROR' THEN 1 ELSE 0 END) * 1.0 / NULLIF(COUNT(*),0) AS value FROM opentelemetry_traces WHERE $__timeFilter(\"timestamp\") AND resource_attributes.\"service.namespace\" = 'opentelemetry-demo' AND service_name IN (${service:sqlstring}) AND span_kind = 'SPAN_KIND_SERVER'"
         }
       ]
     },
@@ -282,7 +282,7 @@
           "editorType": "sql",
           "queryType": "table",
           "format": 1,
-          "rawSql": "SELECT approx_percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_nano) / 1e6 AS value FROM opentelemetry_traces WHERE $__timeFilter(\"timestamp\") AND \"resource_attributes.service.namespace\" = 'opentelemetry-demo' AND service_name IN (${service:sqlstring}) AND span_kind = 'SPAN_KIND_SERVER'"
+          "rawSql": "SELECT approx_percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_nano) / 1e6 AS value FROM opentelemetry_traces WHERE $__timeFilter(\"timestamp\") AND resource_attributes.\"service.namespace\" = 'opentelemetry-demo' AND service_name IN (${service:sqlstring}) AND span_kind = 'SPAN_KIND_SERVER'"
         }
       ]
     },
@@ -334,7 +334,7 @@
           "editorType": "sql",
           "queryType": "table",
           "format": 1,
-          "rawSql": "SELECT COUNT(DISTINCT service_name) AS value FROM opentelemetry_traces WHERE $__timeFilter(\"timestamp\") AND \"resource_attributes.service.namespace\" = 'opentelemetry-demo' AND service_name IN (${service:sqlstring}) AND span_kind = 'SPAN_KIND_SERVER'"
+          "rawSql": "SELECT COUNT(DISTINCT service_name) AS value FROM opentelemetry_traces WHERE $__timeFilter(\"timestamp\") AND resource_attributes.\"service.namespace\" = 'opentelemetry-demo' AND service_name IN (${service:sqlstring}) AND span_kind = 'SPAN_KIND_SERVER'"
         }
       ]
     },
@@ -393,7 +393,7 @@
           "editorType": "sql",
           "queryType": "timeseries",
           "format": 0,
-          "rawSql": "SELECT date_bin(INTERVAL '1 minute', \"timestamp\") AS time, service_name, COUNT(*) AS requests FROM opentelemetry_traces WHERE $__timeFilter(\"timestamp\") AND \"resource_attributes.service.namespace\" = 'opentelemetry-demo' AND service_name IN (${service:sqlstring}) AND span_kind = 'SPAN_KIND_SERVER' GROUP BY time, service_name ORDER BY time"
+          "rawSql": "SELECT date_bin(INTERVAL '1 minute', \"timestamp\") AS time, service_name, COUNT(*) AS requests FROM opentelemetry_traces WHERE $__timeFilter(\"timestamp\") AND resource_attributes.\"service.namespace\" = 'opentelemetry-demo' AND service_name IN (${service:sqlstring}) AND span_kind = 'SPAN_KIND_SERVER' GROUP BY time, service_name ORDER BY time"
         }
       ]
     },
@@ -541,7 +541,7 @@
           "editorType": "sql",
           "queryType": "table",
           "format": 1,
-          "rawSql": "SELECT service_name, COUNT(*) AS requests, SUM(CASE WHEN span_status_code = 'STATUS_CODE_ERROR' THEN 1 ELSE 0 END) AS errors, SUM(CASE WHEN span_status_code = 'STATUS_CODE_ERROR' THEN 1 ELSE 0 END) * 1.0 / NULLIF(COUNT(*),0) AS error_rate, approx_percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_nano) / 1e6 AS p95_ms FROM opentelemetry_traces WHERE $__timeFilter(\"timestamp\") AND \"resource_attributes.service.namespace\" = 'opentelemetry-demo' AND service_name IN (${service:sqlstring}) AND span_kind = 'SPAN_KIND_SERVER' GROUP BY service_name ORDER BY requests DESC"
+          "rawSql": "SELECT service_name, COUNT(*) AS requests, SUM(CASE WHEN span_status_code = 'STATUS_CODE_ERROR' THEN 1 ELSE 0 END) AS errors, SUM(CASE WHEN span_status_code = 'STATUS_CODE_ERROR' THEN 1 ELSE 0 END) * 1.0 / NULLIF(COUNT(*),0) AS error_rate, approx_percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_nano) / 1e6 AS p95_ms FROM opentelemetry_traces WHERE $__timeFilter(\"timestamp\") AND resource_attributes.\"service.namespace\" = 'opentelemetry-demo' AND service_name IN (${service:sqlstring}) AND span_kind = 'SPAN_KIND_SERVER' GROUP BY service_name ORDER BY requests DESC"
         }
       ]
     },
@@ -760,7 +760,7 @@
           "editorType": "sql",
           "queryType": "table",
           "format": 1,
-          "rawSql": "SELECT 'traces' AS signal, MAX(\"timestamp\") AS last_seen FROM opentelemetry_traces WHERE \"resource_attributes.service.namespace\" = 'opentelemetry-demo' UNION ALL SELECT 'logs', MAX(\"timestamp\") FROM opentelemetry_logs WHERE json_get_string(resource_attributes, '[\"service.namespace\"]') = 'opentelemetry-demo' UNION ALL SELECT 'host metrics', MAX(greptime_timestamp) FROM node_cpu_seconds_total"
+          "rawSql": "SELECT 'traces' AS signal, MAX(\"timestamp\") AS last_seen FROM opentelemetry_traces WHERE resource_attributes.\"service.namespace\" = 'opentelemetry-demo' UNION ALL SELECT 'logs', MAX(\"timestamp\") FROM opentelemetry_logs WHERE json_get_string(resource_attributes, '[\"service.namespace\"]') = 'opentelemetry-demo' UNION ALL SELECT 'host metrics', MAX(greptime_timestamp) FROM node_cpu_seconds_total"
         }
       ]
     },
