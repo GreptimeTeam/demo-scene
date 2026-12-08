@@ -73,7 +73,7 @@ def main():
         raise RuntimeError(f'Checkout did not create an order: {order}')
     deadline = time.monotonic() + 30
     while True:
-        quote_spans = sql(f'''SELECT "span_attributes.http.request.body.size", "span_attributes.http.response.body.size"
+        quote_spans = sql(f'''SELECT span_attributes."http.request.body.size"::BIGINT, span_attributes."http.response.body.size"::BIGINT
             FROM opentelemetry_traces WHERE trace_id = {literal(checkout_trace)}
             AND service_name = 'quote' AND span_name = 'POST /getquote' ''')
         if quote_spans:
@@ -85,7 +85,7 @@ def main():
         raise RuntimeError(f'Quote HTTP body sizes were not normalized correctly: {quote_spans}')
     print(f'PASS checkout and quote span ingestion: {checkout_trace}')
 
-    namespace = '\"resource_attributes.service.namespace\" = \'opentelemetry-demo\''
+    namespace = 'resource_attributes."service.namespace" = \'opentelemetry-demo\''
     services = [row[0] for row in sql(f'SELECT DISTINCT service_name FROM opentelemetry_traces WHERE {namespace}')]
     if not services:
         raise RuntimeError('No Astronomy Shop services have emitted traces')
